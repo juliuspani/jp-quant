@@ -7,10 +7,26 @@ repository starts at v1.0.0 with a fresh history.
 
 "Plan B" is the old name of the **Autopilot** (passive DCA & rebalancing); entries before 1.1.0 keep it.
 
-## [Unreleased]
+## [1.2.0] — 2026-11-03
+
+What you can do now: check a backtest in your browser, with no code and without your data leaving your computer.
 
 ### Added
 
+- **Check your backtest** ([/check/](https://juliuspani.github.io/jp-quant/check/), in Spanish at
+  [/es/check/](https://juliuspani.github.io/jp-quant/es/check/)): upload a CSV with `date,return` or `date,value`, say
+  how many variants you tried, and get three signals and a cautious verdict (*not distinguishable from luck*, *worth
+  further study* or *insufficient data*, never an edge):
+  - the Deflated Sharpe with your number of variants;
+  - 1,000 random strategies with the same exposure;
+  - enough data (at least 100 periods and the minimum track record length).
+
+  The signals run the same statistics code as the study, packed into the page without copying it
+  (`src/monitoring/browser-bundle.ts`). There is no server, no network request and no analytics: an end-to-end test in a
+  headless browser checks that the page makes no request and gives the same figures as Node. Includes downloadable
+  templates, clear error messages with the line number, and a one-click overfitted example. Decision record:
+  [ADR 0050](docs/adr/0050-check-your-backtest.md).
+- The demo and the README link to the new page ("No code? Check your backtest in your browser").
 - **The seal as a file:** `docs/assets/seal.svg` and `docs/assets/seal-512.png` (512 × 512, transparent). It is the seal
   in the header of the demo, generated from the first commit, and `npm run sello -- --salida <file.svg> --transparente`
   exports it. The pinned fingerprints of the seal and the demo do not change.
@@ -21,6 +37,11 @@ repository starts at v1.0.0 with a fresh history.
 - **Open Graph and Twitter Card tags** on the published pages, with a 1200 × 627 preview image.
 - **A link to [From Zero to Repo](https://github.com/juliuspani/from-zero-to-repo)** in the project story: the working
   method behind this project, as a beginner template.
+
+### Changed
+
+- **Roadmap:** the Autopilot with real money is now *paused — planned*, no longer promised for v1.2. It stays in paper.
+- `scripts/record-demo.ts` shares its small DevTools Protocol client (`scripts/cdp.ts`) with the new end-to-end test.
 
 ## [1.1.0] — 2026-10-28
 

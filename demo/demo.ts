@@ -8,7 +8,9 @@
 //   precios), así que el embudo dice la verdad: ninguna estrategia aprobada. El replay y el Autopilot son sintéticos.
 // - El servidor solo responde a GET de esas cuatro rutas, con la misma CSP en la cabecera que en la página. Nada más: ni
 //   formularios, ni API, ni archivos del disco.
-// - --static <carpeta> escribe las cuatro páginas (la versión de GitHub Pages) y sale, sin servidor.
+// - «Check your backtest» (paso 51, ADR 0050): /check/ y /es/check/, donde quien no programa comprueba su propio backtest
+//   en el navegador. Cada página lleva su CSP, que el servidor repite en la cabecera.
+// - --static <carpeta> escribe las seis páginas (la versión de GitHub Pages) y sale, sin servidor.
 //
 // Uso: npm run demo [-- --puerto <n>] [-- --no-abrir] [-- --autopilot]
 //      npm run demo -- --static <carpeta>
@@ -24,13 +26,15 @@ import { controlCurves } from '../src/app/control-curves.ts';
 import { controlInputs } from '../src/app/criteria-evidence.ts';
 import { contextFromCard, researchFrom } from '../src/app/dashboard-command.ts';
 import { buildDashboard, type DashboardSnapshot } from '../src/monitoring/dashboard.ts';
-import { DASHBOARD_CSP, renderDashboard, type ShareMeta } from '../src/monitoring/dashboard-html.ts';
+import { renderCheckPage } from '../src/monitoring/check-html.ts';
+import { renderDashboard, type ShareMeta } from '../src/monitoring/dashboard-html.ts';
 import type { LuckIllustration, RealControl } from '../src/monitoring/research-html.ts';
 import { t, withLang, type Lang } from '../src/monitoring/i18n.ts';
 import { parseJournal } from '../src/monitoring/journal.ts';
 import { OUTPUTS_DIR } from '../src/research/experiment.ts';
 import { REGISTRY_FILE } from '../src/research/registry.ts';
 import { autopilotRun } from './autopilot/run.ts';
+import { overfitExample } from './check-example.ts';
 import { DEMO_CARD, DEMO_SEED, demoRun, publicDemoSpec, type DemoRun } from './replay.ts';
 
 export const DEMO_HOST = '127.0.0.1';
@@ -39,6 +43,9 @@ export const DEFAULT_PORT = 8790;
 /** Las páginas de la demo, por ruta. La ruta de cada una fija sus enlaces relativos. */
 export const DEMO_PATHS = ['/', '/es/', '/autopilot/', '/autopilot/es/'] as const;
 export type DemoPath = (typeof DEMO_PATHS)[number];
+/** Las páginas de «Check your backtest» (paso 51). */
+export const CHECK_PATHS = ['/check/', '/es/check/'] as const;
+export type CheckPath = (typeof CHECK_PATHS)[number];
 
 const REGISTRY = resolve(import.meta.dirname, '..', ...REGISTRY_FILE.split('/'));
 
@@ -103,8 +110,17 @@ export const PAGES_URL = 'https://juliuspani.github.io/jp-quant/';
 export const OG_IMAGE_FILE = 'og-demo.png'; // en la raíz de Pages; sale de docs/assets/ (scripts/record-demo.ts --solo-og)
 export const OG_IMAGE_SOURCE = resolve(import.meta.dirname, '..', 'docs', 'assets', OG_IMAGE_FILE);
 
-function share(path: DemoPath): ShareMeta {
+function share(path: DemoPath | CheckPath): ShareMeta {
   const autopilot = path.startsWith('/autopilot/');
+  if (path.endsWith('/check/')) {
+    return {
+      title: t('JP Quant · comprueba si tu backtest se distingue de la suerte', 'JP Quant · check whether your backtest is distinguishable from luck'),
+      description: t('Sube un CSV y di cuántas variantes probaste: tres señales del estudio y un veredicto prudente, todo en tu navegador. Sin servidor y sin red. No es asesoramiento financiero.', 'Upload a CSV and say how many variants you tried: three signals from the study and a cautious verdict, all in your browser. No server, no network. Not financial advice.'),
+      url: `${PAGES_URL}${path.slice(1)}`,
+      image: `${PAGES_URL}${OG_IMAGE_FILE}`,
+      imageAlt: t('La tarjeta «Replay en marcha» de la demo de JP Quant, con datos sintéticos (DEMO)', 'The "Replay in motion" card of the JP Quant demo, with synthetic data (DEMO)'),
+    };
+  }
   return {
     title: autopilot
       ? t('JP Quant · Autopilot: DCA pasivo y rebalanceo en paper (demo)', 'JP Quant · Autopilot: passive DCA & rebalancing in paper (demo)')
@@ -128,6 +144,7 @@ export function demoPage(language: Lang = 'en'): string {
     planB: autopilotSnapshot(),
     luckIllustration: luckIllustration(),
     planBLink: language === 'en' ? 'autopilot/' : '../autopilot/es/',
+    checkLink: 'check/',
   }));
 }
 
@@ -142,9 +159,31 @@ export function autopilotPage(language: Lang = 'en'): string {
   }));
 }
 
-/** Todas las páginas, por ruta. */
+/** Todas las páginas del dashboard, por ruta. */
 export function demoPages(): ReadonlyMap<DemoPath, string> {
   return new Map<DemoPath, string>([['/', demoPage('en')], ['/es/', demoPage('es')], ['/autopilot/', autopilotPage('en')], ['/autopilot/es/', autopilotPage('es')]]);
+}
+
+/** «Check your backtest» (paso 51): /check/ en inglés y /es/check/ en español, con el ejemplo sobreajustado. */
+export function checkPage(language: Lang = 'en'): string {
+  const example = overfitExample();
+  return withLang(language, () => renderCheckPage({
+    example: { csv: example.csv, variants: example.variants },
+    languages: language === 'en' ? { en: './', es: '../es/check/' } : { en: '../../check/', es: './' },
+    demoLink: '../',
+    share: share(language === 'en' ? '/check/' : '/es/check/'),
+  }));
+}
+
+export function checkPages(): ReadonlyMap<CheckPath, string> {
+  return new Map<CheckPath, string>([['/check/', checkPage('en')], ['/es/check/', checkPage('es')]]);
+}
+
+/** La CSP que la página lleva en su <meta>: el servidor repite la misma en la cabecera. Lanza si no la lleva. */
+export function pageCsp(html: string): string {
+  const csp = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(html)?.[1];
+  if (csp === undefined) throw new Error('página sin CSP');
+  return csp;
 }
 
 /**
@@ -169,7 +208,7 @@ export function demoServer(pages: ReadonlyMap<string, string>): Server {
       res.writeHead(404, { ...headers, 'content-type': 'text/plain; charset=utf-8' }).end('No encontrado');
       return;
     }
-    res.writeHead(200, { ...headers, 'content-type': 'text/html; charset=utf-8', 'content-security-policy': DASHBOARD_CSP });
+    res.writeHead(200, { ...headers, 'content-type': 'text/html; charset=utf-8', 'content-security-policy': pageCsp(html) });
     res.end(req.method === 'HEAD' ? undefined : html);
   });
 }
@@ -184,7 +223,7 @@ function openBrowser(url: string): void {
 
 function main(): void {
   const { values } = parseArgs({ options: { puerto: { type: 'string' }, 'no-abrir': { type: 'boolean' }, static: { type: 'string' }, 'autopilot': { type: 'boolean' } } });
-  const pages = demoPages();
+  const pages = new Map<string, string>([...demoPages(), ...checkPages()]);
   if (values.static !== undefined) {
     for (const [route, html] of pages) {
       const dir = join(values.static, ...route.split('/').filter((part) => part !== ''));

@@ -23,6 +23,28 @@ It does not promise returns and it is not financial advice.
 - **A clear answer.** Instead of a pile of metrics you get a verdict in plain words: *looks like a real edge*,
   *indistinguishable from luck* or *not enough data*, and why.
 
+## No code? Check your backtest in your browser
+
+**<https://juliuspani.github.io/jp-quant/check/>** ([en español](https://juliuspani.github.io/jp-quant/es/check/))
+
+1. Save your backtest as a CSV with two columns: `date,return` (the return of each period, such as `0.012` or `1.2%`)
+   or `date,value` (the portfolio value). The page has a template for each.
+2. Say how many variants you tried before keeping this one. It matters: try enough and one will look good by chance.
+3. Press **Check**. You get three signals and a cautious verdict:
+   - the Deflated Sharpe, with your number of variants;
+   - 1,000 random strategies with the same exposure;
+   - whether there is enough data.
+
+   The verdict is one of *not distinguishable from luck*, *worth further study* or *insufficient data*.
+
+Everything runs in your browser, with the same statistics code as the project's study. Your file never leaves your
+computer: no server, no network requests and no analytics, and a test checks it. Not sure what to expect? Press
+**Try an overfitted example**: the best of 200 variants on a market with no possible edge looks great, and the page
+explains why it is not distinguishable from luck.
+
+It cannot see look-ahead, survivorship bias or missing costs in your backtest, and it is not financial advice. The
+limits of each signal are on the page.
+
 ## Test your strategy in 5 steps
 
 These commands work the same on Windows, macOS and Linux.
@@ -189,10 +211,12 @@ I'm a student, and this is how it went, in short. The long version is in [STORY.
 
 ## Roadmap
 
-- **v1.1 (this release):** test your own strategy (`npm run test-strategy`); the research console and the study; the
-  Autopilot (passive DCA & rebalancing) **in paper only**.
-- **v1.2:** the Autopilot running automatically with real money. It does not try to beat the market, and it will only be
-  switched on after passing its own safety checks: the capital guard, the pre-live gate and the manual procedures in
+- **v1.1:** test your own strategy (`npm run test-strategy`); the research console and the study; the Autopilot
+  (passive DCA & rebalancing) **in paper only**.
+- **v1.2 (this release):** check your backtest in your browser, with no code
+  ([/check/](https://juliuspani.github.io/jp-quant/check/)).
+- **The Autopilot with real money: paused — planned.** It does not try to beat the market, and it will only be switched
+  on after passing its own safety checks: the capital guard, the pre-live gate and the manual procedures in
   [SECURITY_AND_TRADING_INVARIANTS.md](SECURITY_AND_TRADING_INVARIANTS.md).
 
 ## Contribute
@@ -232,8 +256,13 @@ mismo proceso que usó el estudio del proyecto: walk-forward, costes, Deflated S
 El resultado es un informe con un veredicto en lenguaje llano: *parece ventaja real*, *no se distingue de la suerte* o
 *datos insuficientes*. Tus pruebas se quedan en tu ordenador y no tocan el registro oficial.
 
+¿No programas? [Comprueba tu backtest en el navegador](https://juliuspani.github.io/jp-quant/es/check/): sube un CSV con
+fecha y rentabilidad (o valor de la cartera), di cuántas variantes probaste y verás tres señales y un veredicto
+prudente (*no se distingue de la suerte*, *merece más estudio* o *datos insuficientes*). Todo ocurre en tu navegador: el
+archivo no sale de tu ordenador.
+
 El estudio del propio proyecto no encontró ninguna estrategia aprobada, y el backtest se reprodujo byte a byte
-(EXP-0030 frente a EXP-0027). El Autopilot (DCA pasivo y rebalanceo) funciona solo en paper; su ejecución real llegará en
-la v1.2, tras superar sus comprobaciones de seguridad.
+(EXP-0030 frente a EXP-0027). El Autopilot (DCA pasivo y rebalanceo) funciona solo en paper; su ejecución real está en
+pausa y planificada, y solo llegará tras superar sus comprobaciones de seguridad.
 
 **No es asesoramiento financiero ni promete rentabilidad.**

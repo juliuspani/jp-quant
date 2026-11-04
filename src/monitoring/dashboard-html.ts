@@ -45,7 +45,7 @@ export interface ShareMeta {
   readonly imageAlt: string;
 }
 
-function shareTags(share: ShareMeta | undefined): string {
+export function shareTags(share: ShareMeta | undefined): string {
   if (share === undefined) return '';
   const og = (property: string, content: string): string => `<meta property="${property}" content="${e(content)}">`;
   const tw = (name: string, content: string): string => `<meta name="${name}" content="${e(content)}">`;
@@ -68,6 +68,7 @@ export interface DashboardPage {
   readonly luckIllustration?: LuckIllustration; // abanico ilustrativo con el replay sintético, si el registro no guardó curvas
   readonly planBLink?: string; // enlace a la página completa del Autopilot (antes «bot de plan B»)
   readonly share?: ShareMeta; // etiquetas Open Graph y Twitter Card de la demo pública; sin ellas, ninguna
+  readonly checkLink?: string; // enlace a «Check your backtest» (paso 51), en la introducción de la demo
 }
 
 const CSS = `
@@ -231,6 +232,8 @@ table.compact td:not(.kf){display:none}.tech-path{display:none}table.cards td.kf
 `;
 
 const CSS_HASH = createHash('sha256').update(CSS, 'utf8').digest('base64');
+/** La hoja de estilos, para las páginas hermanas con la misma identidad visual (paso 51: Check your backtest). */
+export const DASHBOARD_CSS = CSS;
 
 /** La CSP: nada salvo su hoja de estilos y su script, por su hash, y el favicon en data URI. La comprueban las pruebas. */
 export const DASHBOARD_CSP = `default-src 'none'; style-src 'sha256-${CSS_HASH}'; script-src 'sha256-${PAGE_SCRIPT_HASH}'; img-src data:; base-uri 'none'; form-action 'none'`;
@@ -535,12 +538,16 @@ ${replay}${registry}
  * Solo con datos sintéticos: unas líneas para quien llega de fuera. Con registro, Investigación y Criterios son el registro
  * real del estudio (paso 49: no lleva precios); el replay y el Autopilot son sintéticos.
  */
-function intro(withResearch: boolean): string {
+function intro(withResearch: boolean, checkLink: string | undefined): string {
+  const check = checkLink === undefined ? '' : t(
+    `<p><strong>¿No programas?</strong> <a href="${e(checkLink)}">Comprueba tu propio backtest en el navegador</a>: sube un CSV y mira si se distingue de la suerte, sin que tus datos salgan de tu ordenador.</p>`,
+    `<p><strong>No code?</strong> <a href="${e(checkLink)}">Check your own backtest in your browser</a>: upload a CSV and see whether it is distinguishable from luck, without your data leaving your computer.</p>`,
+  );
   return t(
     `<section class="intro"><p><strong>JP Quant</strong> es una consola de investigación cuantitativa en cripto: cada estrategia se registra antes de probarla y se juzga con criterios fijados de antemano. El replay y el Autopilot usan <strong>datos sintéticos de demostración</strong>${withResearch ? '; Investigación y Criterios muestran el <strong>registro real</strong> del estudio, en el que ninguna estrategia ha sido aprobada' : ''}.</p>
-<p>Lee de arriba abajo: Resumen dice cómo va el replay; en Investigación cada punto es un experimento; Criterios cuenta cuántos superan cada criterio y por qué fallan. Los datos sintéticos traen a propósito un hueco en ETH/EUR, para que se vea cómo lo detecta el sistema.</p></section>`,
+<p>Lee de arriba abajo: Resumen dice cómo va el replay; en Investigación cada punto es un experimento; Criterios cuenta cuántos superan cada criterio y por qué fallan. Los datos sintéticos traen a propósito un hueco en ETH/EUR, para que se vea cómo lo detecta el sistema.</p>${check}</section>`,
     `<section class="intro"><p><strong>JP Quant</strong> is a quantitative crypto research console: every strategy is registered before it is tested and judged against criteria fixed in advance. The replay and the Autopilot use <strong>synthetic demo data</strong>${withResearch ? '; Research and Criteria show the <strong>real registry</strong> of the study, in which no strategy has been approved' : ''}.</p>
-<p>Read from top to bottom: Overview shows how the replay is doing; in Research each dot is an experiment; Criteria counts how many pass each criterion and why they fail. The synthetic data has a deliberate gap in ETH/EUR, to show that the system detects it.</p></section>`,
+<p>Read from top to bottom: Overview shows how the replay is doing; in Research each dot is an experiment; Criteria counts how many pass each criterion and why they fail. The synthetic data has a deliberate gap in ETH/EUR, to show that the system detects it.</p>${check}</section>`,
   );
 }
 
@@ -592,7 +599,7 @@ ${nav()}
 <main>
 <section class="view" id="resumen">
 ${viewHead(t('Resumen', 'Overview'), label)}
-${s.synthetic ? intro(research !== null) : ''}
+${s.synthetic ? intro(research !== null, page.checkLink) : ''}
 ${summary(s, r)}
 ${playbackCard(s, r.benchName)}
 ${evolution(s, r)}

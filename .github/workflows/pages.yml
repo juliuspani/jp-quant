@@ -1,5 +1,6 @@
-# Publica la demo sintética en GitHub Pages: una página estática generada por `npm run demo -- --static site`, con su CSP
-# dentro de la página. Sin servidor, sin claves y sin datos reales.
+# Publica la demo sintética y «Check your backtest» en GitHub Pages: páginas estáticas generadas por
+# `npm run demo -- --static site`, con su CSP dentro de cada página, solo si check:all pasa. Sin servidor, sin claves y sin
+# datos reales.
 name: pages
 
 on:
@@ -17,7 +18,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,6 +28,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
+      # Nada se publica sin check:all en verde (paso 51, SEC-01): incluye la prueba e2e de /check/, que vigila que la página
+      # no haga ninguna petición. Mismo nombre de autor que en ci.yml (las pruebas del sello leen la identidad de git).
+      - run: git config --global user.name "jp-quant-runner" && git config --global user.email "jp-quant-runner@localhost"
+      - run: npm run check:all
       - run: npm run demo -- --static site
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

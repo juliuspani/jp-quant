@@ -9,12 +9,16 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { autopilotPage, DEMO_HOST, DEMO_PATHS, demoPage, demoPages, demoServer, OG_IMAGE_FILE, OG_IMAGE_SOURCE, PAGES_URL } from '../../demo/demo.ts';
+import {
+  autopilotPage, CHECK_PATHS, checkPages, DEMO_HOST, DEMO_PATHS, demoPage, demoPages, demoServer, OG_IMAGE_FILE, OG_IMAGE_SOURCE, PAGES_URL, pageCsp,
+} from '../../demo/demo.ts';
+import { checkCsp } from '../../src/monitoring/check-html.ts';
 import { DASHBOARD_CSP } from '../../src/monitoring/dashboard-html.ts';
 import { PAGE_SCRIPT } from '../../src/monitoring/page-script.ts';
 import { ROOT } from '../invariants/repo.ts';
 
 const pages = demoPages();
+const checks = checkPages();
 const en = pages.get('/') ?? '';
 const es = pages.get('/es/') ?? '';
 const scriptHash = createHash('sha256').update(PAGE_SCRIPT, 'utf8').digest('base64');
@@ -72,14 +76,20 @@ test('el abanico «¿suerte o ventaja?» se ve, etiquetado como ilustración sin
   }
 });
 
+test('la introducción de la demo enlaza a «Check your backtest» en su idioma (paso 51)', () => {
+  assert.ok(en.includes('<strong>No code?</strong> <a href="check/">Check your own backtest in your browser</a>'));
+  assert.ok(es.includes('<strong>¿No programas?</strong> <a href="check/">Comprueba tu propio backtest en el navegador</a>'));
+  assert.deepEqual([...checks.keys()], [...CHECK_PATHS]);
+});
+
 test('la tarjeta del Autopilot sale del replay del Autopilot y enlaza a su página', () => {
   assert.ok(en.includes('From the Autopilot replay on synthetic data') && en.includes('href="autopilot/"'));
   assert.ok(es.includes('Del replay del Autopilot con datos sintéticos') && es.includes('href="../autopilot/es/"'));
   assert.ok(autopilotPage('en').includes('Current allocation against the target'));
 });
 
-test('el servidor solo da las páginas de la demo, en 127.0.0.1, con la CSP también en la cabecera', async () => {
-  const server = demoServer(pages);
+test('el servidor solo da las páginas de la demo, en 127.0.0.1, con la CSP de cada una también en la cabecera', async () => {
+  const server = demoServer(new Map<string, string>([...pages, ...checks]));
   await new Promise<void>((resolve) => server.listen(0, DEMO_HOST, resolve));
   try {
     const base = `http://${DEMO_HOST}:${String((server.address() as AddressInfo).port)}`;
@@ -90,6 +100,13 @@ test('el servidor solo da las páginas de la demo, en 127.0.0.1, con la CSP tamb
       assert.equal(ok.headers.get('x-content-type-options'), 'nosniff');
       assert.equal(await ok.text(), pages.get(path));
     }
+    for (const path of CHECK_PATHS) {
+      const ok = await fetch(`${base}${path}`);
+      assert.equal(ok.status, 200, path);
+      assert.equal(ok.headers.get('content-security-policy'), checkCsp(), 'la de la página, no la del dashboard');
+      assert.equal(await ok.text(), checks.get(path));
+    }
+    assert.throws(() => pageCsp('<html></html>'), /sin CSP/);
     assert.equal((await fetch(`${base}/index.html?x=1`)).status, 200);
     const redirect = await fetch(`${base}/es`, { redirect: 'manual' });
     assert.equal(redirect.status, 301);
@@ -107,12 +124,12 @@ test('el servidor solo da las páginas de la demo, en 127.0.0.1, con la CSP tamb
   }
 });
 
-test('--static escribe las cuatro páginas y .nojekyll, sin servidor', () => {
+test('--static escribe las seis páginas y .nojekyll, sin servidor', () => {
   const dir = mkdtempSync(join(tmpdir(), 'jp-quant-demo-'));
   try {
     const r = spawnSync(process.execPath, [join(ROOT, 'demo', 'demo.ts'), '--static', dir], { encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
-    for (const [path, html] of pages) assert.equal(readFileSync(join(dir, ...path.split('/').filter((p) => p !== ''), 'index.html'), 'utf8'), html, path);
+    for (const [path, html] of [...pages, ...checks]) assert.equal(readFileSync(join(dir, ...path.split('/').filter((p) => p !== ''), 'index.html'), 'utf8'), html, path);
     assert.ok(existsSync(join(dir, '.nojekyll')));
     assert.deepEqual(readFileSync(join(dir, OG_IMAGE_FILE)), readFileSync(OG_IMAGE_SOURCE), 'la imagen de og:image se publica en la raíz');
   } finally {
