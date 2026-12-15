@@ -1,6 +1,6 @@
 # ADR 0050: «Check your backtest» en el navegador (paso 51)
 
-Estado: propuesto (paso 51; pendiente de la aprobación de la persona antes del push público)
+Estado: aceptado y publicado el 2026-11-04 como v1.2.0 de `juliuspani/jp-quant`, en el paso 51 (aprobado con `/relevo` el 2026-11-05)
 
 ## Contexto
 
