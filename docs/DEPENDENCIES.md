@@ -27,8 +27,8 @@ están en el skill `trading-project-engineer` §9, y la decisión en
 | `typescript` | desarrollo | Apache-2.0 | `tsc --noEmit` | ADR 0001 y ADR 0004 |
 | `@types/big.js` | desarrollo | MIT | Tipos de big.js para el typecheck | Paso 18, ADR 0014; aprobada por la persona y conforme a la regla automática. Versión exacta `7.0.0`, publicada el 2026-05-21 por DefinitelyTyped. Sin dependencias ni scripts; 18 KB. Funciona con `module: NodeNext` y `verbatimModuleSyntax`: el typecheck pasa y Node carga `big.mjs` |
 | `@types/node` | desarrollo | MIT | Tipos de Node para el typecheck | Implementación inicial. Fijado en `^24`, la versión de Node del proyecto, aprobado el 2026-10-05 (paso 13): con `^26` el typecheck aceptaba APIs que Node 24 no tiene |
-| `eslint` | desarrollo | MIT | Lint | ADR 0001 |
-| `typescript-eslint` | desarrollo | MIT | Reglas de ESLint con tipos | ADR 0001 y ADR 0004 |
-| `dependency-cruiser` | desarrollo | MIT | Límites arquitectónicos | ADR 0001, decisión 2 |
+| `eslint` | desarrollo | MIT | Lint | ADR 0001. 2026-12-17: `npm audit fix` dentro del rango declarado (`10.17.0`), con sus dependencias `minimatch` `11.0.13` (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4) y `cross-spawn` `7.1.2` (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, crítico en Windows); entra `@isaacs/nonrecursive-glob-match` `1.1.0` (BlueOak-1.0.0, como minimatch; sin scripts de instalación). `npm audit` sin avisos |
+| `typescript-eslint` | desarrollo | MIT | Reglas de ESLint con tipos | ADR 0001 y ADR 0004. 2026-12-17: `8.76.0`, dentro del rango, por `minimatch` |
+| `dependency-cruiser` | desarrollo | MIT | Límites arquitectónicos | ADR 0001, decisión 2. 2026-12-17: `18.9.1`, dentro del rango, con `semver` `7.8.6` (GHSA-rfgr-cjwv-66j6) y `fast-uri` `3.1.9` (GHSA-w74x-v6f9-j3xg, GHSA-xhq7-xmqj-769h) |
 | `secretlint` | desarrollo | MIT | Escaneo de secretos | ADR 0001, decisión 3 |
 | `@secretlint/secretlint-rule-preset-recommend` | desarrollo | MIT | Reglas de secretlint | ADR 0001, decisión 3 |

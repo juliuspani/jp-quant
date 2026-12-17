@@ -6,10 +6,13 @@ import { join } from 'node:path';
 
 export const delay = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Espera a que el navegador escriba el puerto de depuración en su perfil. */
+/**
+ * Espera a que el navegador escriba el puerto de depuración en su perfil, hasta 30 s. En los runners de GitHub, Chrome
+ * tarda entre 3 y 15 s en arrancar según la carga; con 10 s, Pages fallaba a veces sin que nada estuviera roto.
+ */
 export async function devToolsPort(profile: string): Promise<number> {
   const file = join(profile, 'DevToolsActivePort');
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < 300; i++) {
     if (existsSync(file)) {
       const port = Number(readFileSync(file, 'utf8').split('\n')[0]);
       if (Number.isInteger(port) && port > 0) return port;
