@@ -7,6 +7,27 @@ repository starts at v1.0.0 with a fresh history.
 
 "Plan B" is the old name of the **Autopilot** (passive DCA & rebalancing); entries before 1.1.0 keep it.
 
+## [1.2.1] — 2026-12-17
+
+Maintenance: security fixes in dependencies and a steadier CI. Nothing changes in what the tools do or in their figures.
+
+### Fixed
+
+- **`ws` 8.23.2** through `overrides`: ccxt 4.5.84 brings `ws` 8.21.0, hit by
+  [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr) (High: memory exhaustion via unbounded
+  automatic pong responses, fixed in 8.23.0). `npm audit --omit=dev` is clean.
+- **Development tools without advisories:** `npm audit fix` within the declared ranges (eslint 10.17.0,
+  typescript-eslint 8.76.0, dependency-cruiser 18.9.1; with cross-spawn 7.1.2, minimatch 11.0.13, semver 7.8.6 and
+  fast-uri 3.1.9). The full `npm audit` is clean. None of these is installed to use the tools.
+- **CI and Pages check out the full git history** (`fetch-depth: 0`): the seal tests read the project's first commit,
+  which a shallow clone does not have.
+- **The end-to-end browser test waits up to 30 s** for Chrome's debug port (it was 10 s). On GitHub runners Chrome takes
+  3 to 15 s to start under load, so Pages failed now and then with nothing broken.
+
+### Changed
+
+- The README follows a standard format, with a Spanish README and a light cover.
+
 ## [1.2.0] — 2026-11-03
 
 What you can do now: check a backtest in your browser, with no code and without your data leaving your computer.

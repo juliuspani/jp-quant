@@ -4,7 +4,7 @@
 
 <h1 align="center">JP Quant</h1>
 
-<p align="center"><a href="https://github.com/juliuspani/jp-quant/actions/workflows/ci.yml"><img src="https://github.com/juliuspani/jp-quant/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/juliuspani/jp-quant/releases/tag/v1.2.0"><img src="https://img.shields.io/badge/release-v1.2.0-blue.svg" alt="Versión v1.2.0"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="Licencia: MIT"></a></p>
+<p align="center"><a href="https://github.com/juliuspani/jp-quant/actions/workflows/ci.yml"><img src="https://github.com/juliuspani/jp-quant/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/juliuspani/jp-quant/releases/tag/v1.2.1"><img src="https://img.shields.io/badge/release-v1.2.1-blue.svg" alt="Versión v1.2.1"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="Licencia: MIT"></a></p>
 
 <p align="center"><img src="docs/assets/cover-es.png" alt="¿Tu estrategia tiene una ventaja real o es solo suerte? Velas diarias de BTC/EUR de la demo (datos sintéticos), con sus compras y ventas marcadas." width="100%"></p>
 
